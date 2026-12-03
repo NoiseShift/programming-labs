@@ -91,123 +91,6 @@
 
 ---
 
-## 4. Диаграмма классов
-
-Ниже представлена структура спроектированных классов, их атрибуты, методы и взаимосвязи наследования:
-
-```mermaid
-classDiagram
-    direction TB
-
-    class Workpiece {
-        +str name
-        +float mass
-        +float width
-        +bool is_porous
-        +float friction_coeff
-        +__init__(name, mass, width, is_porous, friction_coeff)
-        +__str__() str
-    }
-
-    class Gripper {
-        +str name
-        +float max_force
-        #float _force
-        #float _opening
-        #bool _is_holding
-        +Workpiece holding_item
-        +__init__(name, max_force)
-        +force() float
-        +force(value) void
-        +opening() float
-        +opening(value) void
-        +is_holding() bool
-        +grip(workpiece)* tuple~bool, str~
-        +release() void
-        +__str__() str
-    }
-
-    class ParallelGripper {
-        +float max_stroke
-        +__init__(name, max_force, max_stroke)
-        +calculate_required_force(workpiece) float
-        +grip(workpiece) tuple~bool, str~
-        +__str__() str
-    }
-
-    class VacuumGripper {
-        +float cup_diameter
-        +__init__(name, max_force, cup_diameter)
-        +calculate_required_force(workpiece) float
-        +grip(workpiece) tuple~bool, str~
-        +release() void
-        +__str__() str
-    }
-
-    class GripperApp {
-        +int CANVAS_W
-        +int CANVAS_H
-        +dict grippers
-        +list workpieces
-        +Gripper current_gripper
-        +Workpiece current_workpiece
-        +Canvas canvas
-        +Combobox combo_gripper
-        +Combobox combo_workpiece
-        +Scale scale_force
-        +Entry entry_force
-        +Progressbar progress_force
-        +Button btn_grip
-        +Button btn_release
-        +Button btn_reset
-        +__init__()
-        +_build_widgets() void
-        +_on_gripper_changed() void
-        +_on_workpiece_changed() void
-        +_on_scale_drag(value) void
-        +_on_apply_entry_force() void
-        +_on_grip_click() void
-        +_on_release_click() void
-        +_on_reset_click() void
-        +_update_force_display() void
-        +_update_info() void
-        +_animation_loop() void
-        +_redraw() void
-        +_draw_parallel_gripper(cx, base_y, wp_w, wp_y, wp_h) void
-        +_draw_vacuum_gripper(cx, base_y, wp_y) void
-    }
-
-    Gripper <|-- ParallelGripper : Наследование
-    Gripper <|-- VacuumGripper : Наследование
-    Gripper o-- Workpiece : Агрегация (удерживаемый объект)
-    GripperApp --> Gripper : Управляет моделью
-    GripperApp --> Workpiece : Отображает заготовки
-```
-
----
-
-## 5. Макет окна приложения и используемые виджеты
-
-Интерфейс спроектирован по двухколоночной компоновке на базе менеджера `grid`:
-
-```text
-+---------------------------------------------------------------------------------+
-| Моделирование схвата манипулятора — Лаб. №5 (Вариант 8)                         |
-+------------------------------------+--------------------------------------------+
-|  Холст визуализации (tk.Canvas)    |  Панель управления (ttk.LabelFrame)        |
-|                                    |  - Тип схвата: [ Combobox                ] |
-|   [Фланец манипулятора]            |  - Деталь:     [ Combobox                ] |
-|   [Корпус схвата]                  |  - Усилие:     [=== Scale ==========] 40 Н |
-|   [Губки / Присоска]               |    Точный ввод: [ Entry ] [ Применить ]    |
-|   [Деталь (Workpiece)]             |  - Нагрузка привода: [==== Progressbar ===]|
-|   [Векторы сил прижима]            |  - [ Захватить деталь ] [ Отпустить деталь]|
-|                                    |  - [ Сбросить состояние ]                  |
-|   [Рабочий стол манипулятора]      |  - Статус: "Готов к работе" (Label)        |
-+------------------------------------+--------------------------------------------+
-|  Строка состояния модели: [Schunk PG-70] Раскрытие: 100%, Усилие: 40 Н...       |
-+---------------------------------------------------------------------------------+
-```
-
 ### Перечень используемых виджетов библиотеки Tkinter/ttk:
 1. `tk.Tk` — главное окно программы, задает контейнер верхнего уровня;
 2. `tk.Canvas` — холст размером $440 \times 360$ пикселей с плавным перерисовыванием элементов сцены (механическая рука, рабочий стол, детали, подвижные пальцы схвата, вакуумный телескопический шток, резиновая присоска, силовые стрелки контактов);
@@ -223,11 +106,14 @@ classDiagram
 
 ---
 
-## 6. Листинг программы
+## 4. Код программы
 
 Ниже приведен полный исходный код файла `main.py`:
 
-```python
+<details>
+  <summary>Нажмите, чтобы развернуть</summary>
+
+  ```python
 """Лабораторная работа №5.
 Тема: Объектно-ориентированное программирование (ООП) в приложении с оконным интерфейсом.
 Вариант 8. Схват манипулятора.
@@ -852,7 +738,7 @@ class GripperApp(tk.Tk):
         else:
             wp_y = table_y - wp_h
 
-        wp_color = "#dee2e6" if wp.is_porous else "#ffc107"
+        wp_color = "#ffc107" if wp.is_porous else "#dee2e6"
         wp_outline = "#495057"
 
         # Текстура пористой поверхности
@@ -1025,11 +911,14 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-```
+
+  ```
+</details>
+
 
 ---
 
-## 7. Результаты работы программы (снимки экрана)
+## 5. Результаты работы программы (снимки экрана)
 
 > Ниже приведены места для вставки скриншотов работы графического интерфейса с подробным описанием демонстрируемого сценария. Скриншоты сохраняются в папку `docs/screenshots/` (или вставляются в итоговый документ).
 
@@ -1100,7 +989,7 @@ if __name__ == "__main__":
 
 ---
 
-## 8. Ответы на контрольные вопросы
+## 6. Ответы на контрольные вопросы
 
 ### 1. Чем класс отличается от объекта (экземпляра)?
 **Класс** — это тип данных, абстрактный чертеж или шаблон, определяющий набор полей (атрибутов) и операций над ними (методов).  
